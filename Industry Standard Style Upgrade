@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-""" Implimentation of Library Management System (LMS) for library service desk staff
-    The LMS is responsible for recording & monitoring student library items loans
+""" Implementation of Library Management System (LMS) for library service desk staff
+    The LMS is responsible for recording & monitoring student library item loans
     when students return them.
 
     Authors: 
@@ -13,8 +13,8 @@ import os                               # import OS library to all for cls()
 from datetime import date, datetime     # import system date method from datetime library
 from pathlib import Path                # import file Path object for basic O/S file control
 import pandas as pd                     # Import Pandas library as pd for analytics
-import matplotlib.pyplot as plt         # Import pylot as plt for grpahing
-from matplotlib.ticker import MaxNLocator #Import MaxNLocator frok matplotlib.ticker to deetermine the plotting intervals on a graph/chart
+import matplotlib.pyplot as plt         # Import pyplot as plt for graphing
+from matplotlib.ticker import MaxNLocator #Import MaxNLocator from matplotlib.ticker to determine the plotting intervals on a graph/chart
 
 # Constants
 USERCSVFILE, ASSETCSVFILE, BORROWERCSVFILE, BORROWEDBOOKSCSV = "User.csv", "Assets.csv", "Borrower.csv", "Brrwdbooks.csv"                
@@ -30,12 +30,12 @@ logged_user=None
 class Collection:                       # Users and borrowers names super class
     def __init__(self, id, name):
         self.id = id
-        self.name = name                 # User and borrowers names.
+        self.name = name                 # User and borrower names.
 
 class User(Collection):                 # User subclass of collection
     def __init__(self, staff_id, name, access=0):
         super().__init__(staff_id, name)
-        self.access = access             # Staff access level: level 0 : adds and removes books : level 10 - Superuser (creates users)
+        self.access = access             # Staff access level: level 0: adds and removes books; level 10 - Superuser (creates users)
         all_users.setdefault(staff_id,self)
       
     def __str__(self):
@@ -225,7 +225,7 @@ class Asset():                                          # library cataliogue ass
     Arguments: None
     Returns: None """
 def clear_screen():
-    os.system('cls' if os.name == 'nt' else 'clear')    # call correct OS clear screen function using os.system to identify OS - nt for windows, otherwise OS is Mac or Linux
+    os.system('cls' if os.name == 'nt' else 'clear')    # call correct OS clear screen function using os.system to identify OS - nt for Windows, otherwise OS is Mac or Linux
     return
 
 def get_Asset(isbn, field):
@@ -394,7 +394,7 @@ def print_borrower_book_list():
     else: print(borrower, "has not borrowed any books"); return
 
 """ report_fields()
-    Resturns 4 strings representing report headers formatted for screen output 
+    Returns 4 strings representing report headers formatted for screen output 
     Arguments   : 
     Returns     : 4 preformatted strings ISBN, AUTHOR,TITLE,FORMAT"""  
 def report_fields(): return ("ISBN".ljust(isbn_width), "AUTHOR".ljust(author_width), "TITLE".ljust(title_width), "FORMAT".ljust(media_width))
@@ -738,7 +738,7 @@ if not logged_user == None:                     # if CSV files loaded, then cont
         option = menu(logged_user.name)         # Display the main  menu and get the user's choice.
         if option == "1":                       # Loans & returns
             while True:
-                option = user_menu(logged_user.name)                  Loans & reutrns menu
+                option = user_menu(logged_user.name)                  # Loans & reutrns menu
                 if option == "1":                                     # If the option is to borrow
                     curr_borrower = Borrower.id_borrowing()           # ask for the student id
                     while curr_borrower != None:
@@ -757,7 +757,7 @@ if not logged_user == None:                     # if CSV files loaded, then cont
                         while curr_returner.books_on_loan > 0:        # could also use above location to check list length
                             try: isbn, media, details = handle_action(location)
                             except: break
-                            for detail in details:     # there may be multiple books with the same isbn and format in a user's posession
+                            for detail in details:     # there may be multiple books with the same isbn and format in a user's possession
                                 detail.return_book()   # even if book was returned from a new list 'location', as long as the object signatures match, it will be returned from borrowed_books
                             print(f" - Successfully returned {len(details)} {get_title(isbn) if str(isbn).isdigit() else isbn} book(s) with due date(s) {[detail.due for detail in details]}")
                         else: print("User has no books to return")
