@@ -125,7 +125,7 @@ class User(Collection):                 # User subclass of collection
                 if User_id != None: valid_id=True
                 else: return None
             except KeyboardInterrupt:
-                print(f"User creation cancelled")
+                print("User creation cancelled")
                 return None
         return User_id  
 
