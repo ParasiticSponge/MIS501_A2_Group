@@ -550,7 +550,7 @@ def validate_input(msg, spec):
     while True:
         action = input(msg)
         s = spec[0] if isinstance(spec, tuple) else spec     # if it's a tuple (True, ['', '']), extract the first element, # otherwise just set s to the spec
-        if (s == 0 and action.isdigit()) or (s == 1 and action.isalpha()): return action  # int (False), str (True)
+        if (s == 0 and action.isdigit()) or (s == 1 and validate_str(action,"ABCDEFGHIJKLMNOPQRSTUVWXYZ -")): return action  # int (False), str (True)
         valid = spec[1] if isinstance(spec, tuple) else spec
         try: 
             if action in valid: return action                       # action in list of accepted terms
