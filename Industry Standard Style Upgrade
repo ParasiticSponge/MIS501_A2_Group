@@ -57,7 +57,7 @@ class User(Collection):                 # User subclass of collection
         if User.login_exists(name): print("User name already exists!"); return None
         user_id = User.get_valid_User_id()
         if user_id == None: print("Invalid user ID not entered - create user cancelled"); return None
-        access = validate_input("Please enter the user access level [0 or 10 for supervisor] - default is 0: ", False)
+        access = validate_input("Please enter the user access level [0 to 9] or enter 10 for supervisor - default is 0: ", (False, ['']))  # accept numbers only, or empty string
         if access == "": access="0"
         logged_user = User(user_id, name, access)
         update_User_csv(USERCSVFILE, logged_user)               # add user to user csv file using pandas methods
