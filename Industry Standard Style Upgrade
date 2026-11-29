@@ -178,7 +178,7 @@ class Borrower(Collection):                 # Borrowers names and ids
     @select_borrower
     def id_returning(input_stud_id): return None if len(input_stud_id.strip()) == 0 else False  # empty strings return None whilst other IDs are invalid
 
-class Book(Borrower):
+class Book(Collection):
     """ __init__()
         Object creation method effectively borrows a book for the borrower
         Arguments   : id - Borrower Student ID
@@ -186,9 +186,7 @@ class Book(Borrower):
                     : isbn - ISBN of the book borrowed
                     : period - length of the loan period in days - defaults to 14 days if not supplied """
     def __init__(self, id, name, isbn, media, borrowed=None, due=None, returned=None, period=None):
-        # super().__init__(id, name)
-        self.id = id
-        self.name = name
+        super().__init__(id, name)
         self.isbn = isbn                           # ISBN of book. This is a unique identifier for each book.
         self.media = media
         self.borrowed = borrowed if borrowed != None else today
