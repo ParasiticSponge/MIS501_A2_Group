@@ -186,7 +186,9 @@ class Book(Borrower):
                     : isbn - ISBN of the book borrowed
                     : period - length of the loan period in days - defaults to 14 days if not supplied """
     def __init__(self, id, name, isbn, media, borrowed=None, due=None, returned=None, period=None):
-        super().__init__(id, name)
+        # super().__init__(id, name)
+        self.id = id
+        self.name = name
         self.isbn = isbn                           # ISBN of book. This is a unique identifier for each book.
         self.media = media
         self.borrowed = borrowed if borrowed != None else today
@@ -361,7 +363,7 @@ def valid_book(isbn, media, loc):
     except:
         # return next((book for book in loc if str(book.isbn) == str(isbn) and (book.media_format == media if not isbn.isdigits() else True) and book.returned == ''), None)      # determining a valid book in BorrowedBooks
         isbn = isbn if isbn.isdigit() else get_isbn(isbn, media)
-        lst = [book for book in loc if str(book.isbn) == str(isbn) and book.returned == '']   # assets should already be ordered from oldest to newest because of add in csv
+        lst = [book for book in loc if str(book.isbn) == str(isbn) and (book.returned == '' or book.returned == None)]   # assets should already be ordered from oldest to newest because of add in csv
         # lst = sorted(lst, key=lambda book: datetime.strptime(book.due, "%d/%m/%Y"))    # convert the due dates using datetime module, then sort the list based on oldest to newest
         if len(lst) > 1:
             action = validate_input(f"Multiple identical assets detected. Enter how many to return (1-{len(lst)}) or 'all': ", (False, ['all']))  # Validate_Input to accept either digits or 'all'
