@@ -57,7 +57,7 @@ class User(Collection):                 # User subclass of collection
         if User.login_exists(name): print("User name already exists!"); return None
         user_id = User.get_valid_User_id()
         if user_id == None: print("Invalid user ID not entered - create user cancelled"); return None
-        access = input("Please enter the user access level [0 or 10 for supervisor] - default is 0: ")
+        access = validate_input("Please enter the user access level [0 or 10 for supervisor] - default is 0: ", False)
         if access == "": access="0"
         logged_user = User(user_id, name, access)
         update_User_csv(USERCSVFILE, logged_user)               # add user to user csv file using pandas methods
@@ -142,9 +142,10 @@ class User(Collection):                 # User subclass of collection
         else: return None
 
 class Borrower(Collection):                 # Borrowers names and ids
-    def __init__(self, id, name, loan=None):
+    def __init__(self, id, name, loan=None, limit=7):
         super().__init__(id, name)
         self.books_on_loan = loan if loan != None else 0              # numnber of items student has on loan
+        self.limit = limit
         all_borrowers.setdefault(id, self)
 
     def __str__(self):
@@ -152,7 +153,7 @@ class Borrower(Collection):                 # Borrowers names and ids
                  Name : {self.name}
            Student ID : {self.id}
         Books on loan : {self.books_on_loan}
-        """
+         Borrow Limit : {self.limit}"""
     
     """ obj select_borrower()
         Prompts the user for the borrower's Student ID and returns the borrower as an object class Borrower
@@ -162,7 +163,7 @@ class Borrower(Collection):                 # Borrowers names and ids
         def inner():
             input_stud_id = input("Please enter the Student ID of the borrower (or leave blank to exit): ").upper()
             if input_stud_id == "": return None 
-            if input_stud_id.isdigit:
+            if input_stud_id.isdigit():
                 print("Invalid borrower ID entered - it must start with an alphabetic character")
                 
             if input_stud_id in all_borrowers: return all_borrowers[input_stud_id]  # return an existing borrower object if the student ID is already in the all_borrowers dictionary
@@ -170,9 +171,10 @@ class Borrower(Collection):                 # Borrowers names and ids
         return inner
     @select_borrower
     def id_borrowing(input_stud_id):
-        name = input("Please enter the name of the student: ").title()              # Prompt the user for the name of the student if the student ID is not already in the all_borrowers dictionary
+        name = validate_input("Please enter the name of the student: ", True).title()              # Prompt the user for the name of the student if the student ID is not already in the all_borrowers dictionary
+        limit = validate_input("Please enter the borrow limit: ", False)
         print(f"Student {name} registered to database\n")
-        return Borrower(input_stud_id, name)
+        return Borrower(input_stud_id, name, limit=limit)
     @select_borrower
     def id_returning(input_stud_id): return None if len(input_stud_id.strip()) == 0 else False  # empty strings return None whilst other IDs are invalid
 
@@ -235,7 +237,7 @@ def get_Asset(isbn, field):
     
 def get_csv_asset(csv_row, num):
     index = csv_row.find(",",0)     # id is first entry in csv_row
-    for i in range(num):
+    for _ in range(num):
         csv_row = csv_row[index+1:]     # skip id in csv_row 
         index = csv_row.find(",",0)     # name is second entry in csv_row
     try: return int(float(csv_row[0:index]))  # try to convert the scientific notation to integer
@@ -261,7 +263,7 @@ def load(csv_fname, num_fields, lst):
 def load_csv_files():
     return load(USERCSVFILE, 3, all_users) and \
     load(ASSETCSVFILE, 4, lib_assets) and \
-    load(BORROWERCSVFILE, 3, all_borrowers) and \
+    load(BORROWERCSVFILE, 4, all_borrowers) and \
     load(BORROWEDBOOKSCSV, 7, borrowed_books)      # and statement to combine the truth table
 
 def dump(csv_fname, lst, fields):
@@ -705,9 +707,13 @@ if not logged_user == None:                       # if CSV files loaded, then co
                 if option == "1":                                     # If the option is to borrow
                     curr_borrower = Borrower.id_borrowing()           # ask for the student id
                     while curr_borrower != None:
+                        if curr_borrower.books_on_loan == curr_borrower.limit: print("Borrower has reached their borrow limit"); break    # break if the limit is reached
                         try: isbn, media, details = handle_action(lib_assets)
                         except: break
-                        amount = validate_input("Please enter the amount being borrowed: ", False)  # allow only integers
+                        while True:
+                            amount = validate_input("Please enter the amount being borrowed: ", False)  # allow only integers
+                            if curr_borrower.books_on_loan + int(amount) > curr_borrower.limit: print(f"Too many books being borrowed. Borrower can only borrow {curr_borrower.limit - curr_borrower.books_on_loan} more")
+                            else: break
                         period = validate_input("Please enter the borrowing period in days (or leave blank for default 14 days): ", (False, [''])) # allow only integers or blank
                         period = None if period == "" else int(period)
                         for i in range(int(amount)): book = Book(curr_borrower.id, curr_borrower.name, isbn, media if media != "" else details.media_format, period=period)  # borrow multiple
